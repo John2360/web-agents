@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Settings — Acme Cloud</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-500: #3b82f6;
+  --blue-600: #2563eb; --blue-700: #1d4ed8;
+  --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+  --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
+  --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937;
+  --gray-900: #111827;
+  --red-500: #ef4444; --red-100: #fee2e2;
+  --green-500: #22c55e; --green-100: #dcfce7;
+  --yellow-500: #eab308; --yellow-100: #fef9c3;
+  --orange-500: #f97316;
+  --white: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+  --radius: 8px;
+  --transition: 200ms ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--gray-100); color: var(--gray-800);
+  line-height: 1.5; min-height: 100vh;
+}
+
+/* ── LOGIN ─────────────────────────────────── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; background: linear-gradient(135deg, #1e3a5f 0%, #1a1a2e 100%);
+}
+.login-card {
+  background: var(--white); border-radius: 12px; padding: 40px;
+  width: 400px; max-width: 92vw; box-shadow: var(--shadow-lg);
+}
+.login-logo {
+  text-align: center; margin-bottom: 28px;
+}
+.login-logo .logo-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; background: var(--blue-600); color: var(--white);
+  border-radius: 12px; font-weight: 700; font-size: 20px; margin-bottom: 12px;
+}
+.login-logo h1 { font-size: 22px; color: var(--gray-900); }
+.login-logo p { font-size: 14px; color: var(--gray-500); margin-top: 4px; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--gray-700); margin-bottom: 6px;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--gray-300);
+  border-radius: 6px; font-size: 14px; color: var(--gray-800);
+  background: var(--white); transition: border-color var(--transition), box-shadow var(--transition);
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none; border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+.form-group .error-text {
+  font-size: 12px; color: var(--red-500); margin-top: 4px; display: none;
+}
+.form-group.has-error input, .form-group.has-error textarea {
+  border-color: var(--red-500);
+}
+.form-group.has-error .error-text { display: block; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; transition: all var(--transition);
+}
+.btn-primary { background: var(--blue-600); color: var(--white); }
+.btn-primary:hover { background: var(--blue-700); }
+.btn-secondary { background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-300); }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger { background: var(--red-500); color: var(--white); }
+.btn-danger:hover { background: #dc2626; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+
+.login-error {
+  background: var(--red-100); color: var(--red-500); padding: 10px 14px;
+  border-radius: 6px; font-size: 13px; margin-bottom: 16px; display: none;
+}
+.login-error.visible { display: block; }
+
+.forgot-link {
+  display: block; text-align: right; font-size: 13px;
+  color: var(--blue-600); text-decoration: none; margin-bottom: 18px; cursor: pointer;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+/* ── APP SHELL ─────────────────────────────── */
+#app-shell { display: none; min-height: 100vh; }
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; background: var(--white); border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px; position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+}
+.app-header .header-left { display: flex; align-items: center; gap: 10px; }
+.app-header .header-logo {
+  width: 32px; height: 32px; background: var(--blue-600); color: var(--white);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px;
+}
+.app-header .header-title { font-weight: 700; font-size: 16px; color: var(--gray-900); }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.header-user {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 4px 8px; border-radius: 6px;
+}
+.header-user:hover { background: var(--gray-50); }
+.header-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blue-600); color: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.header-user-name { font-size: 14px; font-weight: 500; color: var(--gray-700); }
+#logout-btn {
+  font-size: 13px; color: var(--gray-500); background: none; border: none;
+  cursor: pointer; padding: 4px 8px; border-radius: 4px;
+}
+#logout-btn:hover { color: var(--red-500); background: var(--red-100); }
+
+.app-body { display: flex; padding-top: 56px; min-height: 100vh; }
+
+/* ── SIDEBAR ───────────────────────────────── */
+.sidebar {
+  width: 240px; background: var(--white); border-right: 1px solid var(--gray-200);
+  position: fixed; top: 56px; bottom: 0; left: 0; overflow-y: auto;
+  padding: 16px 0;
+}
+.sidebar-section-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--gray-400); padding: 8px 20px;
+}
+.sidebar-nav { list-style: none; }
+.sidebar-nav li a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; font-size: 14px; color: var(--gray-600);
+  text-decoration: none; transition: all var(--transition);
+  border-left: 3px solid transparent; cursor: pointer;
+}
+.sidebar-nav li a:hover { background: var(--gray-50); color: var(--gray-800); }
+.sidebar-nav li a.active {
+  background: var(--blue-50); color: var(--blue-700);
+  border-left-color: var(--blue-600); font-weight: 600;
+}
+.sidebar-nav li a .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* ── MAIN CONTENT ──────────────────────────── */
+.main-content {
+  flex: 1; margin-left: 240px; padding: 32px;
+  max-width: 860px;
+}
+.page-section { display: none; }
+.page-section.active { display: block; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.section-header {
+  margin-bottom: 28px;
+}
+.section-header h2 { font-size: 22px; color: var(--gray-900); }
+.section-header p { font-size: 14px; color: var(--gray-500); margin-top: 4px; }
+
+/* ── CARDS ─────────────────────────────────── */
+.card {
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-size: 16px; font-weight: 600; color: var(--gray-900);
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-100);
+}
+
+/* ── DASHBOARD ─────────────────────────────── */
+.welcome-banner {
+  background: linear-gradient(135deg, var(--blue-600), #4f46e5);
+  color: var(--white); border-radius: var(--radius); padding: 32px;
+  margin-bottom: 24px;
+}
+.welcome-banner h2 { font-size: 24px; margin-bottom: 6px; }
+.welcome-banner p { opacity: .85; font-size: 14px; }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm);
+}
+.stat-card .stat-label { font-size: 13px; color: var(--gray-500); margin-bottom: 4px; }
+.stat-card .stat-value { font-size: 20px; font-weight: 700; color: var(--gray-900); }
+
+/* ── AVATAR ────────────────────────────────── */
+.avatar-section {
+  display: flex; align-items: center; gap: 20px; margin-bottom: 24px;
+}
+.avatar-circle {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--blue-600); color: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; flex-shrink: 0;
+}
+.avatar-info p { font-size: 13px; color: var(--gray-500); }
+.avatar-info .btn { margin-top: 8px; }
+
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.form-actions {
+  display: flex; gap: 12px; margin-top: 24px; padding-top: 20px;
+  border-top: 1px solid var(--gray-100);
+}
+
+/* ── TOGGLE SWITCH ─────────────────────────── */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--gray-100);
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label .toggle-title { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+.toggle-label .toggle-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+.toggle-switch {
+  position: relative; width: 44px; height: 24px; flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-switch .slider {
+  position: absolute; inset: 0; background: var(--gray-300);
+  border-radius: 24px; cursor: pointer; transition: background var(--transition);
+}
+.toggle-switch .slider::before {
+  content: ""; position: absolute; width: 18px; height: 18px;
+  left: 3px; top: 3px; background: var(--white); border-radius: 50%;
+  transition: transform var(--transition); box-shadow: var(--shadow-sm);
+}
+.toggle-switch input:checked + .slider { background: var(--blue-600); }
+.toggle-switch input:checked + .slider::before { transform: translateX(20px); }
+
+/* ── PASSWORD STRENGTH ─────────────────────── */
+.password-strength {
+  display: flex; gap: 4px; margin-top: 8px; align-items: center;
+}
+.strength-bar {
+  flex: 1; height: 4px; border-radius: 2px; background: var(--gray-200);
+  transition: background var(--transition);
+}
+.strength-label { font-size: 12px; margin-left: 8px; font-weight: 500; }
+.strength-weak .strength-bar:nth-child(1) { background: var(--red-500); }
+.strength-weak .strength-label { color: var(--red-500); }
+.strength-medium .strength-bar:nth-child(1),
+.strength-medium .strength-bar:nth-child(2) { background: var(--yellow-500); }
+.strength-medium .strength-label { color: var(--yellow-500); }
+.strength-strong .strength-bar:nth-child(1),
+.strength-strong .strength-bar:nth-child(2),
+.strength-strong .strength-bar:nth-child(3) { background: var(--green-500); }
+.strength-strong .strength-label { color: var(--green-500); }
+
+/* ── SESSIONS ──────────────────────────────── */
+.session-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--gray-100);
+}
+.session-item:last-child { border-bottom: none; }
+.session-info { display: flex; align-items: center; gap: 12px; }
+.session-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--gray-100); display: flex; align-items: center;
+  justify-content: center; font-size: 18px;
+}
+.session-details .session-device { font-size: 14px; font-weight: 500; color: var(--gray-800); }
+.session-details .session-meta { font-size: 12px; color: var(--gray-500); }
+.session-current {
+  font-size: 11px; font-weight: 600; color: var(--green-500);
+  background: var(--green-100); padding: 2px 8px; border-radius: 10px;
+}
+
+/* ── NOTIFICATION CATEGORIES ───────────────── */
+.notif-category { margin-bottom: 8px; }
+.notif-category-title {
+  font-size: 14px; font-weight: 600; color: var(--gray-800);
+  margin-bottom: 4px; padding-top: 8px;
+}
+
+/* ── BILLING / PLAN CARDS ──────────────────── */
+.current-plan-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--blue-50); border: 1px solid var(--blue-100);
+  border-radius: var(--radius); padding: 20px 24px; margin-bottom: 24px;
+}
+.current-plan-bar .plan-badge {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  background: var(--blue-600); color: var(--white); padding: 3px 10px;
+  border-radius: 10px; margin-left: 8px;
+}
+.billing-detail-row {
+  display: flex; justify-content: space-between; padding: 12px 0;
+  border-bottom: 1px solid var(--gray-100); font-size: 14px;
+}
+.billing-detail-row .label { color: var(--gray-500); }
+.billing-detail-row .value { color: var(--gray-800); font-weight: 500; }
+
+.plans-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px;
+}
+.plan-card {
+  border: 2px solid var(--gray-200); border-radius: var(--radius);
+  padding: 24px; text-align: center; transition: border-color var(--transition);
+  position: relative;
+}
+.plan-card:hover { border-color: var(--blue-500); }
+.plan-card.current { border-color: var(--blue-600); }
+.plan-card.current::after {
+  content: "Current"; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--blue-600); color: var(--white); font-size: 11px; font-weight: 700;
+  padding: 2px 12px; border-radius: 10px;
+}
+.plan-card .plan-name { font-size: 18px; font-weight: 700; color: var(--gray-900); }
+.plan-card .plan-price { font-size: 28px; font-weight: 700; color: var(--gray-900); margin: 8px 0; }
+.plan-card .plan-price span { font-size: 14px; font-weight: 400; color: var(--gray-500); }
+.plan-card .plan-features {
+  list-style: none; text-align: left; margin: 16px 0; font-size: 13px;
+}
+.plan-card .plan-features li {
+  padding: 4px 0; color: var(--gray-600);
+}
+.plan-card .plan-features li::before { content: "\2713\00a0"; color: var(--green-500); font-weight: 700; }
+
+.cancel-section {
+  margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--gray-200);
+}
+.cancel-section p { font-size: 14px; color: var(--gray-500); margin-bottom: 12px; }
+
+/* ── MODAL ─────────────────────────────────── */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  z-index: 100; display: none; align-items: center; justify-content: center;
+  animation: fadeIn .15s ease;
+}
+.modal-backdrop.visible { display: flex; }
+.modal {
+  background: var(--white); border-radius: 12px; padding: 28px;
+  width: 460px; max-width: 92vw; box-shadow: var(--shadow-lg);
+  position: relative; max-height: 90vh; overflow-y: auto;
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px; background: none; border: none;
+  font-size: 20px; color: var(--gray-400); cursor: pointer; width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center; border-radius: 4px;
+}
+.modal-close:hover { background: var(--gray-100); color: var(--gray-600); }
+.modal h3 { font-size: 18px; color: var(--gray-900); margin-bottom: 12px; }
+.modal p { font-size: 14px; color: var(--gray-600); margin-bottom: 16px; }
+
+.qr-placeholder {
+  width: 180px; height: 180px; margin: 16px auto;
+  background: var(--gray-100); border: 2px dashed var(--gray-300);
+  border-radius: 8px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: var(--gray-400);
+  font-size: 13px;
+}
+.qr-placeholder .qr-icon { font-size: 48px; margin-bottom: 8px; }
+
+.code-input-group {
+  display: flex; gap: 8px; justify-content: center; margin: 20px 0;
+}
+.code-input-group input {
+  width: 44px; height: 52px; text-align: center; font-size: 20px;
+  font-weight: 700; border: 2px solid var(--gray-300); border-radius: 8px;
+  outline: none; transition: border-color var(--transition);
+}
+.code-input-group input:focus { border-color: var(--blue-500); }
+
+/* ── TOAST ─────────────────────────────────── */
+.toast-container {
+  position: fixed; top: 72px; right: 24px; z-index: 200;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--gray-900); color: var(--white); padding: 12px 20px;
+  border-radius: 8px; font-size: 14px; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 8px;
+  animation: slideIn .25s ease; min-width: 260px;
+}
+.toast.toast-success { background: #065f46; }
+.toast.toast-error { background: #991b1b; }
+.toast.toast-exit { animation: slideOut .2s ease forwards; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(40px); } }
+
+/* ── MISC ──────────────────────────────────── */
+.text-muted { color: var(--gray-500); font-size: 13px; }
+.mt-2 { margin-top: 8px; } .mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; } .mb-4 { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen">
+  <div class="login-card" data-testid="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">A</div>
+      <h1>Acme Cloud</h1>
+      <p>Sign in to your account</p>
+    </div>
+    <div id="login-error" class="login-error" role="alert">Invalid email or password. Please try again.</div>
+    <form id="login-form" autocomplete="off">
+      <div class="form-group" id="login-email-group">
+        <label for="login-email">Email address</label>
+        <input type="email" id="login-email" name="email" placeholder="you@example.com" required data-testid="login-email">
+        <div class="error-text" id="login-email-error">Please enter a valid email address.</div>
+      </div>
+      <div class="form-group" id="login-password-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" placeholder="Enter your password" required data-testid="login-password">
+        <div class="error-text" id="login-password-error">Password is required.</div>
+      </div>
+      <a class="forgot-link" id="forgot-password-link" data-testid="forgot-password-link">Forgot password?</a>
+      <button type="submit" class="btn btn-primary btn-block" id="login-submit" data-testid="login-submit">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-logo">A</div>
+      <span class="header-title">Acme Cloud</span>
+    </div>
+    <div class="header-right">
+      <div class="header-user" data-testid="header-user">
+        <div class="header-avatar" id="header-avatar">JD</div>
+        <span class="header-user-name" id="header-user-name">John Doe</span>
+      </div>
+      <button id="logout-btn" data-testid="logout-btn">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <nav class="sidebar" data-testid="sidebar">
+      <div class="sidebar-section-label">Account</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" data-section="dashboard" id="nav-dashboard" class="active" data-testid="nav-dashboard">
+          <span class="nav-icon">&#9632;</span> Dashboard</a></li>
+        <li><a href="#" data-section="profile" id="nav-profile" data-testid="nav-profile">
+          <span class="nav-icon">&#9787;</span> Profile</a></li>
+        <li><a href="#" data-section="security" id="nav-security" data-testid="nav-security">
+          <span class="nav-icon">&#9919;</span> Security</a></li>
+        <li><a href="#" data-section="notifications" id="nav-notifications" data-testid="nav-notifications">
+          <span class="nav-icon">&#9993;</span> Notifications</a></li>
+        <li><a href="#" data-section="billing" id="nav-billing" data-testid="nav-billing">
+          <span class="nav-icon">&#9830;</span> Billing</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ── DASHBOARD ──────────────────── -->
+      <div id="section-dashboard" class="page-section active" data-testid="section-dashboard">
+        <div class="welcome-banner">
+          <h2>Welcome back, John!</h2>
+          <p>Here's a quick overview of your account.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" data-testid="stat-member-since">
+            <div class="stat-label">Member Since</div>
+            <div class="stat-value">Jan 15, 2024</div>
+          </div>
+          <div class="stat-card" data-testid="stat-plan">
+            <div class="stat-label">Current Plan</div>
+            <div class="stat-value">Pro</div>
+          </div>
+          <div class="stat-card" data-testid="stat-last-login">
+            <div class="stat-label">Last Login</div>
+            <div class="stat-value" id="last-login-value">Mar 24, 2026</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" data-nav="profile" data-testid="quick-edit-profile">Edit Profile</button>
+            <button class="btn btn-secondary btn-sm" data-nav="security" data-testid="quick-security">Security Settings</button>
+            <button class="btn btn-secondary btn-sm" data-nav="notifications" data-testid="quick-notifications">Notification Preferences</button>
+            <button class="btn btn-secondary btn-sm" data-nav="billing" data-testid="quick-billing">Manage Billing</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE ────────────────────── -->
+      <div id="section-profile" class="page-section" data-testid="section-profile">
+        <div class="section-header">
+          <h2>Profile Settings</h2>
+          <p>Manage your personal information and preferences.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Avatar</div>
+          <div class="avatar-section">
+            <div class="avatar-circle" id="profile-avatar">JD</div>
+            <div class="avatar-info">
+              <p>Your avatar is generated from your initials.</p>
+              <button class="btn btn-secondary btn-sm" id="change-avatar-btn" data-testid="change-avatar-btn">Upload Photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Personal Information</div>
+          <form id="profile-form" data-testid="profile-form">
+            <div class="form-row">
+              <div class="form-group" id="first-name-group">
+                <label for="profile-first-name">First Name</label>
+                <input type="text" id="profile-first-name" value="John" data-testid="profile-first-name" data-original="John">
+                <div class="error-text">First name is required.</div>
+              </div>
+              <div class="form-group" id="last-name-group">
+                <label for="profile-last-name">Last Name</label>
+                <input type="text" id="profile-last-name" value="Doe" data-testid="profile-last-name" data-original="Doe">
+                <div class="error-text">Last name is required.</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" id="display-name-group">
+                <label for="profile-display-name">Display Name</label>
+                <input type="text" id="profile-display-name" value="johndoe" data-testid="profile-display-name" data-original="johndoe">
+                <div class="error-text">Display name is required.</div>
+              </div>
+              <div class="form-group" id="profile-email-group">
+                <label for="profile-email">Email</label>
+                <input type="email" id="profile-email" value="user@example.com" data-testid="profile-email" data-original="user@example.com">
+                <div class="error-text">Please enter a valid email address.</div>
+              </div>
+            </div>
+            <div class="form-group" id="phone-group">
+              <label for="profile-phone">Phone Number</label>
+              <input type="tel" id="profile-phone" value="555-123-4567" data-testid="profile-phone" data-original="555-123-4567">
+              <div class="error-text">Please enter a valid phone number.</div>
+            </div>
+            <div class="form-group" id="bio-group">
+              <label for="profile-bio">Bio</label>
+              <textarea id="profile-bio" rows="3" data-testid="profile-bio" data-original="Web developer and coffee enthusiast">Web developer and coffee enthusiast</textarea>
+              <div class="error-text">Bio must be under 200 characters.</div>
+            </div>
+            <div class="form-group" id="timezone-group">
+              <label for="profile-timezone">Timezone</label>
+              <select id="profile-timezone" data-testid="profile-timezone" data-original="America/New_York">
+                <option value="America/New_York">Eastern Time (US &amp; Canada)</option>
+                <option value="America/Chicago">Central Time (US &amp; Canada)</option>
+                <option value="America/Denver">Mountain Time (US &amp; Canada)</option>
+                <option value="America/Los_Angeles">Pacific Time (US &amp; Canada)</option>
+                <option value="America/Anchorage">Alaska</option>
+                <option value="Pacific/Honolulu">Hawaii</option>
+                <option value="Europe/London">London (GMT)</option>
+                <option value="Europe/Paris">Paris (CET)</option>
+                <option value="Asia/Tokyo">Tokyo (JST)</option>
+                <option value="Australia/Sydney">Sydney (AEST)</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="profile-save-btn" data-testid="profile-save-btn">Save Changes</button>
+              <button type="button" class="btn btn-secondary" id="profile-cancel-btn" data-testid="profile-cancel-btn">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── SECURITY ───────────────────── -->
+      <div id="section-security" class="page-section" data-testid="section-security">
+        <div class="section-header">
+          <h2>Security</h2>
+          <p>Manage your password, two-factor authentication, and active sessions.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Change Password</div>
+          <form id="password-form" data-testid="password-form">
+            <div class="form-group" id="current-password-group">
+              <label for="current-password">Current Password</label>
+              <input type="password" id="current-password" placeholder="Enter current password" data-testid="current-password">
+              <div class="error-text">Current password is required.</div>
+            </div>
+            <div class="form-group" id="new-password-group">
+              <label for="new-password">New Password</label>
+              <input type="password" id="new-password" placeholder="Enter new password" data-testid="new-password">
+              <div class="error-text">Password must be at least 8 characters.</div>
+              <div class="password-strength" id="password-strength" data-testid="password-strength">
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <div class="strength-bar"></div>
+                <span class="strength-label"></span>
+              </div>
+            </div>
+            <div class="form-group" id="confirm-password-group">
+              <label for="confirm-password">Confirm New Password</label>
+              <input type="password" id="confirm-password" placeholder="Confirm new password" data-testid="confirm-password">
+              <div class="error-text">Passwords do not match.</div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="password-save-btn" data-testid="password-save-btn">Update Password</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Two-Factor Authentication</div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <div class="toggle-title">Enable 2FA</div>
+              <div class="toggle-desc">Add an extra layer of security to your account using an authenticator app.</div>
+            </div>
+            <label class="toggle-switch" data-testid="2fa-toggle">
+              <input type="checkbox" id="toggle-2fa" data-testid="toggle-2fa-input">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="2fa-status" class="text-muted mt-2" data-testid="2fa-status">Status: Disabled</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Active Sessions</div>
+          <div id="sessions-list" data-testid="sessions-list">
+            <div class="session-item" data-session-id="sess-001" data-testid="session-1">
+              <div class="session-info">
+                <div class="session-icon">&#128187;</div>
+                <div class="session-details">
+                  <div class="session-device">MacBook Pro &mdash; Chrome 122</div>
+                  <div class="session-meta">San Francisco, CA &bull; IP 192.168.1.42 &bull; Active now</div>
+                </div>
+              </div>
+              <span class="session-current">This device</span>
+            </div>
+            <div class="session-item" data-session-id="sess-002" data-testid="session-2">
+              <div class="session-info">
+                <div class="session-icon">&#128241;</div>
+                <div class="session-details">
+                  <div class="session-device">iPhone 15 &mdash; Safari</div>
+                  <div class="session-meta">San Francisco, CA &bull; IP 10.0.0.87 &bull; 2 hours ago</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-revoke="sess-002" data-testid="revoke-session-2">Revoke</button>
+            </div>
+            <div class="session-item" data-session-id="sess-003" data-testid="session-3">
+              <div class="session-info">
+                <div class="session-icon">&#128187;</div>
+                <div class="session-details">
+                  <div class="session-device">Windows Desktop &mdash; Firefox 124</div>
+                  <div class="session-meta">New York, NY &bull; IP 172.16.0.5 &bull; Yesterday</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-revoke="sess-003" data-testid="revoke-session-3">Revoke</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS ──────────────── -->
+      <div id="section-notifications" class="page-section" data-testid="section-notifications">
+        <div class="section-header">
+          <h2>Notification Preferences</h2>
+          <p>Choose what notifications you receive and how.</p>
+        </div>
+
+        <div class="card">
+          <div class="notif-category">
+            <div class="notif-category-title">Email Notifications</div>
+            <div class="toggle-row" data-testid="notif-email-marketing">
+              <div class="toggle-label">
+                <div class="toggle-title">Marketing emails</div>
+                <div class="toggle-desc">Product announcements, promotions, and newsletters.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-email-marketing" data-default="false"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" data-testid="notif-email-product">
+              <div class="toggle-label">
+                <div class="toggle-title">Product updates</div>
+                <div class="toggle-desc">New features, improvements, and changelog.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-email-product" checked data-default="true"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" data-testid="notif-email-security">
+              <div class="toggle-label">
+                <div class="toggle-title">Security alerts</div>
+                <div class="toggle-desc">Login attempts, password changes, and suspicious activity.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-email-security" checked data-default="true"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="notif-category">
+            <div class="notif-category-title">Push Notifications</div>
+            <div class="toggle-row" data-testid="notif-push-messages">
+              <div class="toggle-label">
+                <div class="toggle-title">New messages</div>
+                <div class="toggle-desc">Get notified when you receive a new message.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-push-messages" checked data-default="true"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" data-testid="notif-push-mentions">
+              <div class="toggle-label">
+                <div class="toggle-title">Mentions</div>
+                <div class="toggle-desc">When someone mentions you in a comment or thread.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-push-mentions" checked data-default="true"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" data-testid="notif-push-reminders">
+              <div class="toggle-label">
+                <div class="toggle-title">Reminders</div>
+                <div class="toggle-desc">Task and event reminders.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-push-reminders" data-default="false"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="notif-category">
+            <div class="notif-category-title">SMS Notifications</div>
+            <div class="toggle-row" data-testid="notif-sms-security">
+              <div class="toggle-label">
+                <div class="toggle-title">Security alerts</div>
+                <div class="toggle-desc">Receive SMS for critical security events.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-sms-security" checked data-default="true"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" data-testid="notif-sms-account">
+              <div class="toggle-label">
+                <div class="toggle-title">Account changes</div>
+                <div class="toggle-desc">Billing updates, plan changes, and account modifications.</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-sms-account" data-default="false"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="notif-save-btn" data-testid="notif-save-btn">Save Preferences</button>
+            <button class="btn btn-secondary" id="notif-reset-btn" data-testid="notif-reset-btn">Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BILLING ────────────────────── -->
+      <div id="section-billing" class="page-section" data-testid="section-billing">
+        <div class="section-header">
+          <h2>Billing &amp; Plans</h2>
+          <p>Manage your subscription and payment details.</p>
+        </div>
+
+        <div class="current-plan-bar" data-testid="current-plan-bar">
+          <div>
+            <span style="font-size:16px;font-weight:600;color:var(--gray-900);">Pro Plan</span>
+            <span class="plan-badge">Active</span>
+          </div>
+          <span style="font-size:20px;font-weight:700;color:var(--gray-900);">$29<span style="font-size:14px;font-weight:400;color:var(--gray-500);">/month</span></span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Billing Details</div>
+          <div class="billing-detail-row" data-testid="billing-payment-method">
+            <span class="label">Payment Method</span>
+            <span class="value">Visa ending in 4242</span>
+          </div>
+          <div class="billing-detail-row" data-testid="billing-next-date">
+            <span class="label">Next Billing Date</span>
+            <span class="value">April 15, 2026</span>
+          </div>
+          <div class="billing-detail-row" data-testid="billing-amount">
+            <span class="label">Next Charge</span>
+            <span class="value">$29.00</span>
+          </div>
+          <div class="billing-detail-row" data-testid="billing-history">
+            <span class="label">Billing History</span>
+            <span class="value"><a href="#" style="color:var(--blue-600);text-decoration:none;">View invoices</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Upgrade Plan</div>
+          <p class="text-muted mb-4">Compare plans and choose the best one for your needs.</p>
+          <div class="plans-grid" data-testid="plans-grid">
+            <div class="plan-card" data-plan="free" data-testid="plan-free">
+              <div class="plan-name">Free</div>
+              <div class="plan-price">$0<span>/month</span></div>
+              <ul class="plan-features">
+                <li>1 project</li>
+                <li>500 MB storage</li>
+                <li>Community support</li>
+                <li>Basic analytics</li>
+              </ul>
+              <button class="btn btn-secondary btn-block btn-sm" data-testid="select-plan-free">Downgrade</button>
+            </div>
+            <div class="plan-card current" data-plan="pro" data-testid="plan-pro">
+              <div class="plan-name">Pro</div>
+              <div class="plan-price">$29<span>/month</span></div>
+              <ul class="plan-features">
+                <li>Unlimited projects</li>
+                <li>50 GB storage</li>
+                <li>Priority support</li>
+                <li>Advanced analytics</li>
+                <li>Custom domains</li>
+              </ul>
+              <button class="btn btn-primary btn-block btn-sm" disabled data-testid="select-plan-pro">Current Plan</button>
+            </div>
+            <div class="plan-card" data-plan="enterprise" data-testid="plan-enterprise">
+              <div class="plan-name">Enterprise</div>
+              <div class="plan-price">$99<span>/month</span></div>
+              <ul class="plan-features">
+                <li>Unlimited everything</li>
+                <li>500 GB storage</li>
+                <li>Dedicated support</li>
+                <li>SSO &amp; SAML</li>
+                <li>Audit logs</li>
+                <li>SLA guarantee</li>
+              </ul>
+              <button class="btn btn-primary btn-block btn-sm" data-testid="select-plan-enterprise">Upgrade</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cancel-section">
+          <p>Need to cancel? We're sorry to see you go.</p>
+          <button class="btn btn-danger" id="cancel-subscription-btn" data-testid="cancel-subscription-btn">Cancel Subscription</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<!-- Forgot Password Modal -->
+<div class="modal-backdrop" id="modal-forgot" data-testid="modal-forgot">
+  <div class="modal">
+    <button class="modal-close" data-close-modal="modal-forgot" data-testid="modal-forgot-close">&times;</button>
+    <h3>Reset Your Password</h3>
+    <p>Enter your email address and we'll send you a link to reset your password.</p>
+    <div class="form-group" id="forgot-email-group">
+      <label for="forgot-email">Email address</label>
+      <input type="email" id="forgot-email" placeholder="you@example.com" data-testid="forgot-email">
+      <div class="error-text">Please enter a valid email address.</div>
+    </div>
+    <button class="btn btn-primary btn-block" id="forgot-submit" data-testid="forgot-submit">Send Reset Link</button>
+  </div>
+</div>
+
+<!-- 2FA Setup Modal -->
+<div class="modal-backdrop" id="modal-2fa" data-testid="modal-2fa">
+  <div class="modal">
+    <button class="modal-close" data-close-modal="modal-2fa" data-testid="modal-2fa-close">&times;</button>
+    <h3>Set Up Two-Factor Authentication</h3>
+    <p>Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.), then enter the 6-digit verification code.</p>
+    <div class="qr-placeholder" data-testid="2fa-qr-code">
+      <div class="qr-icon">&#9641;&#9641;&#9641;<br>&#9641;&#9641;&#9641;<br>&#9641;&#9641;&#9641;</div>
+      QR Code
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--gray-500);">Can't scan? Use manual key: <strong style="color:var(--gray-800);">JBSW Y3DP EHPK 3PXP</strong></p>
+    <div class="code-input-group" data-testid="2fa-code-inputs">
+      <input type="text" maxlength="1" class="code-digit" data-index="0" data-testid="2fa-digit-1" inputmode="numeric">
+      <input type="text" maxlength="1" class="code-digit" data-index="1" data-testid="2fa-digit-2" inputmode="numeric">
+      <input type="text" maxlength="1" class="code-digit" data-index="2" data-testid="2fa-digit-3" inputmode="numeric">
+      <input type="text" maxlength="1" class="code-digit" data-index="3" data-testid="2fa-digit-4" inputmode="numeric">
+      <input type="text" maxlength="1" class="code-digit" data-index="4" data-testid="2fa-digit-5" inputmode="numeric">
+      <input type="text" maxlength="1" class="code-digit" data-index="5" data-testid="2fa-digit-6" inputmode="numeric">
+    </div>
+    <div id="2fa-code-error" style="color:var(--red-500);font-size:13px;text-align:center;display:none;" data-testid="2fa-code-error">Please enter all 6 digits.</div>
+    <button class="btn btn-primary btn-block" id="verify-2fa-btn" data-testid="verify-2fa-btn" onclick="verify2fa()">Verify &amp; Enable</button>
+  </div>
+</div>
+
+<!-- Cancel Subscription Modal -->
+<div class="modal-backdrop" id="modal-cancel-sub" data-testid="modal-cancel-sub">
+  <div class="modal">
+    <button class="modal-close" data-close-modal="modal-cancel-sub" data-testid="modal-cancel-close">&times;</button>
+    <h3>Cancel Your Subscription</h3>
+    <p>We're sorry to see you go. Your plan will remain active until the end of your current billing period (April 15, 2026). Could you let us know why you're leaving?</p>
+    <div class="form-group">
+      <label for="cancel-reason">Cancellation reason (optional)</label>
+      <textarea id="cancel-reason" rows="3" placeholder="Tell us why you're cancelling..." data-testid="cancel-reason"></textarea>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-secondary" style="flex:1;" id="keep-plan-btn" data-testid="keep-plan-btn">Keep Plan</button>
+      <button class="btn btn-danger" style="flex:1;" id="confirm-cancel-btn" data-testid="confirm-cancel-btn">Cancel Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container" data-testid="toast-container"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ── STATE ──────────────────────────── */
+  const CREDENTIALS = { email: "user@example.com", password: "password123" };
+
+  const state = {
+    loggedIn: false,
+    currentSection: "dashboard",
+    twoFaEnabled: false,
+    profile: {
+      firstName: "John", lastName: "Doe", displayName: "johndoe",
+      email: "user@example.com", phone: "555-123-4567",
+      bio: "Web developer and coffee enthusiast", timezone: "America/New_York"
+    }
+  };
+
+  /* ── HELPERS ────────────────────────── */
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  function showToast(message, type) {
+    type = type || "success";
+    const container = $("#toast-container");
+    const toast = document.createElement("div");
+    toast.className = "toast toast-" + type;
+    toast.textContent = message;
+    toast.setAttribute("data-testid", "toast-message");
+    container.appendChild(toast);
+    setTimeout(() => { toast.classList.add("toast-exit"); }, 2700);
+    setTimeout(() => { toast.remove(); }, 3000);
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add("visible");
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("visible");
+  }
+
+  function setFieldError(groupId, show) {
+    const g = document.getElementById(groupId);
+    if (!g) return;
+    if (show) g.classList.add("has-error"); else g.classList.remove("has-error");
+  }
+
+  function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  /* ── LOGIN ─────────────────────────── */
+  $("#login-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = $("#login-email").value.trim();
+    const password = $("#login-password").value;
+    let valid = true;
+
+    setFieldError("login-email-group", false);
+    setFieldError("login-password-group", false);
+    $("#login-error").classList.remove("visible");
+
+    if (!email || !isValidEmail(email)) { setFieldError("login-email-group", true); valid = false; }
+    if (!password) { setFieldError("login-password-group", true); valid = false; }
+    if (!valid) return;
+
+    if (email === CREDENTIALS.email && password === CREDENTIALS.password) {
+      state.loggedIn = true;
+      $("#login-screen").style.display = "none";
+      $("#app-shell").style.display = "block";
+      navigateTo("dashboard");
+    } else {
+      $("#login-error").classList.add("visible");
+    }
+  });
+
+  /* ── FORGOT PASSWORD ───────────────── */
+  $("#forgot-password-link").addEventListener("click", function(e) {
+    e.preventDefault();
+    openModal("modal-forgot");
+  });
+
+  $("#forgot-submit").addEventListener("click", function() {
+    const email = $("#forgot-email").value.trim();
+    if (!email || !isValidEmail(email)) {
+      setFieldError("forgot-email-group", true);
+      return;
+    }
+    setFieldError("forgot-email-group", false);
+    closeModal("modal-forgot");
+    showToast("Password reset link sent to " + email);
+    $("#forgot-email").value = "";
+  });
+
+  /* ── LOGOUT ────────────────────────── */
+  $("#logout-btn").addEventListener("click", function() {
+    state.loggedIn = false;
+    $("#app-shell").style.display = "none";
+    $("#login-screen").style.display = "flex";
+    $("#login-email").value = "";
+    $("#login-password").value = "";
+    $("#login-error").classList.remove("visible");
+  });
+
+  /* ── NAVIGATION ────────────────────── */
+  function navigateTo(section) {
+    state.currentSection = section;
+    $$(".page-section").forEach(function(s) { s.classList.remove("active"); });
+    $$(".sidebar-nav a").forEach(function(a) { a.classList.remove("active"); });
+    var sec = document.getElementById("section-" + section);
+    if (sec) sec.classList.add("active");
+    var nav = document.getElementById("nav-" + section);
+    if (nav) nav.classList.add("active");
+  }
+
+  $$(".sidebar-nav a").forEach(function(a) {
+    a.addEventListener("click", function(e) {
+      e.preventDefault();
+      navigateTo(this.getAttribute("data-section"));
+    });
+  });
+
+  /* Quick action buttons on dashboard */
+  $$("[data-nav]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      navigateTo(this.getAttribute("data-nav"));
+    });
+  });
+
+  /* ── PROFILE ───────────────────────── */
+  $("#profile-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var valid = true;
+    var fields = [
+      { id: "profile-first-name", group: "first-name-group", check: function(v) { return v.length > 0; } },
+      { id: "profile-last-name", group: "last-name-group", check: function(v) { return v.length > 0; } },
+      { id: "profile-display-name", group: "display-name-group", check: function(v) { return v.length > 0; } },
+      { id: "profile-email", group: "profile-email-group", check: isValidEmail },
+      { id: "profile-phone", group: "phone-group", check: function(v) { return /^[\d\-\+\(\)\s]{7,}$/.test(v); } },
+      { id: "profile-bio", group: "bio-group", check: function(v) { return v.length <= 200; } }
+    ];
+
+    fields.forEach(function(f) {
+      var el = document.getElementById(f.id);
+      var val = el.value.trim();
+      if (!f.check(val)) { setFieldError(f.group, true); valid = false; }
+      else { setFieldError(f.group, false); }
+    });
+
+    if (!valid) return;
+
+    // Save to state
+    state.profile.firstName = $("#profile-first-name").value.trim();
+    state.profile.lastName = $("#profile-last-name").value.trim();
+    state.profile.displayName = $("#profile-display-name").value.trim();
+    state.profile.email = $("#profile-email").value.trim();
+    state.profile.phone = $("#profile-phone").value.trim();
+    state.profile.bio = $("#profile-bio").value.trim();
+    state.profile.timezone = $("#profile-timezone").value;
+
+    // Update originals
+    ["profile-first-name","profile-last-name","profile-display-name","profile-email","profile-phone","profile-bio"].forEach(function(id) {
+      var el = document.getElementById(id);
+      el.setAttribute("data-original", el.value);
+    });
+    $("#profile-timezone").setAttribute("data-original", $("#profile-timezone").value);
+
+    // Update avatar
+    var initials = state.profile.firstName.charAt(0) + state.profile.lastName.charAt(0);
+    $("#profile-avatar").textContent = initials;
+    $("#header-avatar").textContent = initials;
+    $("#header-user-name").textContent = state.profile.firstName + " " + state.profile.lastName;
+
+    showToast("Profile saved successfully!");
+  });
+
+  $("#profile-cancel-btn").addEventListener("click", function() {
+    ["profile-first-name","profile-last-name","profile-display-name","profile-email","profile-phone","profile-bio"].forEach(function(id) {
+      var el = document.getElementById(id);
+      el.value = el.getAttribute("data-original");
+      var group = el.closest(".form-group");
+      if (group) group.classList.remove("has-error");
+    });
+    $("#profile-timezone").value = $("#profile-timezone").getAttribute("data-original");
+    showToast("Changes reverted.", "success");
+  });
+
+  /* ── SECURITY: PASSWORD ────────────── */
+  $("#new-password").addEventListener("input", function() {
+    var val = this.value;
+    var container = $("#password-strength");
+    container.className = "password-strength";
+    var label = container.querySelector(".strength-label");
+
+    if (val.length === 0) { label.textContent = ""; return; }
+
+    var score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if (/\d/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    if (score <= 1) { container.classList.add("strength-weak"); label.textContent = "Weak"; }
+    else if (score <= 2) { container.classList.add("strength-medium"); label.textContent = "Medium"; }
+    else { container.classList.add("strength-strong"); label.textContent = "Strong"; }
+  });
+
+  $("#password-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var current = $("#current-password").value;
+    var newPw = $("#new-password").value;
+    var confirm = $("#confirm-password").value;
+    var valid = true;
+
+    setFieldError("current-password-group", false);
+    setFieldError("new-password-group", false);
+    setFieldError("confirm-password-group", false);
+
+    if (!current) { setFieldError("current-password-group", true); valid = false; }
+    if (newPw.length < 8) { setFieldError("new-password-group", true); valid = false; }
+    if (newPw !== confirm) { setFieldError("confirm-password-group", true); valid = false; }
+    if (!valid) return;
+
+    if (current !== CREDENTIALS.password) {
+      setFieldError("current-password-group", true);
+      showToast("Current password is incorrect.", "error");
+      return;
+    }
+
+    CREDENTIALS.password = newPw;
+    $("#current-password").value = "";
+    $("#new-password").value = "";
+    $("#confirm-password").value = "";
+    var container = $("#password-strength");
+    container.className = "password-strength";
+    container.querySelector(".strength-label").textContent = "";
+    // Mark password as changed with a persistent status message
+    var btn = $("#password-save-btn");
+    btn.textContent = "Password Updated ✓";
+    btn.disabled = true;
+    setTimeout(function() { btn.textContent = "Update Password"; btn.disabled = false; }, 10000);
+    document.body.setAttribute("data-password-changed", "true");
+    showToast("Password updated successfully!");
+  });
+
+  /* ── SECURITY: 2FA ─────────────────── */
+  $("#toggle-2fa").addEventListener("change", function() {
+    if (this.checked) {
+      openModal("modal-2fa");
+      // Focus first digit
+      setTimeout(function() { $(".code-digit[data-index='0']").focus(); }, 200);
+    } else {
+      state.twoFaEnabled = false;
+      $("#2fa-status").textContent = "Status: Disabled";
+      showToast("Two-factor authentication disabled.");
+    }
+  });
+
+  // Auto-advance code digits
+  $$(".code-digit").forEach(function(input) {
+    input.addEventListener("input", function() {
+      this.value = this.value.replace(/\D/g, "");
+      if (this.value && parseInt(this.getAttribute("data-index")) < 5) {
+        var next = $(".code-digit[data-index='" + (parseInt(this.getAttribute("data-index")) + 1) + "']");
+        if (next) next.focus();
+      }
+    });
+    input.addEventListener("keydown", function(e) {
+      if (e.key === "Backspace" && !this.value && parseInt(this.getAttribute("data-index")) > 0) {
+        var prev = $(".code-digit[data-index='" + (parseInt(this.getAttribute("data-index")) - 1) + "']");
+        if (prev) { prev.focus(); prev.value = ""; }
+      }
+    });
+  });
+
+  window.verify2fa = function() {
+    var code = "";
+    document.querySelectorAll(".code-digit").forEach(function(d) { code += d.value; });
+    if (code.length < 6) {
+      document.getElementById("2fa-code-error").style.display = "block";
+      return;
+    }
+    document.getElementById("2fa-code-error").style.display = "none";
+    state.twoFaEnabled = true;
+    document.getElementById("2fa-status").textContent = "Status: Enabled";
+    closeModal("modal-2fa");
+    document.querySelectorAll(".code-digit").forEach(function(d) { d.value = ""; });
+    showToast("Two-factor authentication enabled!");
+  };
+
+  // If 2FA modal is closed without verifying, revert toggle
+  function on2faModalClose() {
+    if (!state.twoFaEnabled) {
+      $("#toggle-2fa").checked = false;
+    }
+    $$(".code-digit").forEach(function(d) { d.value = ""; });
+    $("#2fa-code-error").style.display = "none";
+  }
+
+  /* ── SECURITY: SESSIONS ────────────── */
+  $$("#sessions-list").forEach(function(list) {
+    list.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-revoke]");
+      if (!btn) return;
+      var sessionId = btn.getAttribute("data-revoke");
+      var item = $("[data-session-id='" + sessionId + "']");
+      if (item) {
+        item.style.opacity = "0";
+        item.style.transition = "opacity .3s ease";
+        setTimeout(function() { item.remove(); }, 300);
+        showToast("Session revoked.");
+      }
+    });
+  });
+
+  /* ── NOTIFICATIONS ─────────────────── */
+  $("#notif-save-btn").addEventListener("click", function() {
+    showToast("Notification preferences saved!");
+  });
+
+  $("#notif-reset-btn").addEventListener("click", function() {
+    $$("#section-notifications input[type='checkbox']").forEach(function(cb) {
+      cb.checked = cb.getAttribute("data-default") === "true";
+    });
+    showToast("Preferences reset to defaults.");
+  });
+
+  /* ── BILLING ───────────────────────── */
+  $("#cancel-subscription-btn").addEventListener("click", function() {
+    openModal("modal-cancel-sub");
+  });
+
+  $("#keep-plan-btn").addEventListener("click", function() {
+    closeModal("modal-cancel-sub");
+    showToast("Great, your plan is unchanged!");
+  });
+
+  $("#confirm-cancel-btn").addEventListener("click", function() {
+    closeModal("modal-cancel-sub");
+    showToast("Your subscription has been cancelled. Active until April 15, 2026.", "error");
+  });
+
+  // Plan selection buttons
+  $$(".plans-grid .btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      if (this.disabled) return;
+      var card = this.closest(".plan-card");
+      var plan = card.getAttribute("data-plan");
+      showToast("Plan change to " + plan.charAt(0).toUpperCase() + plan.slice(1) + " initiated!");
+    });
+  });
+
+  /* ── MODAL CLOSE HANDLERS ──────────── */
+  $$("[data-close-modal]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var modalId = this.getAttribute("data-close-modal");
+      closeModal(modalId);
+      if (modalId === "modal-2fa") on2faModalClose();
+    });
+  });
+
+  // Close modal on backdrop click
+  $$(".modal-backdrop").forEach(function(backdrop) {
+    backdrop.addEventListener("click", function(e) {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("visible");
+        if (backdrop.id === "modal-2fa") on2faModalClose();
+      }
+    });
+  });
+
+  // Close modal on Escape
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      $$(".modal-backdrop.visible").forEach(function(m) {
+        m.classList.remove("visible");
+        if (m.id === "modal-2fa") on2faModalClose();
+      });
+    }
+  });
+
+  /* ── AVATAR UPLOAD (SIMULATED) ─────── */
+  $("#change-avatar-btn").addEventListener("click", function() {
+    showToast("File picker would open here. (Simulated)");
+  });
+
+})();
+</script>
+</body>
+</html>

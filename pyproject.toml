@@ -1,0 +1,31 @@
+[project]
+name = "web-agents"
+version = "0.1.0"
+description = "Benchmarking framework for web agent techniques"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.40",
+    "pyyaml>=6.0",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+agents = [
+    "browser-use>=0.12",
+    "stagehand>=3.18",
+    "langchain-openai>=0.3",
+    "langchain-anthropic>=0.3",
+    "anthropic>=0.70",
+    "openai>=1.50",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.setuptools.packages.find]
+include = ["agents*", "benchmarks*", "harness*", "sites*", "analysis*"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

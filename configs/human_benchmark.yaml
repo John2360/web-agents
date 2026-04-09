@@ -1,0 +1,20 @@
+experiment:
+  name: "human_benchmark"
+  runs_per_task: 1
+
+agents:
+  - human
+
+tasks:
+  - flight_booking
+  - ecommerce_checkout
+  - account_update_profile
+  - account_enable_2fa
+
+browser:
+  headless: false  # overridden anyway for human agent
+  timeout: 300000  # 5 min timeout — humans are slower
+
+metrics:
+  token_cost_per_1k_input: 0.0
+  token_cost_per_1k_output: 0.0

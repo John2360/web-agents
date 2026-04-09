@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopWave - Online Store</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --success: #16a34a;
+  --success-dark: #15803d;
+  --danger: #dc2626;
+  --warning: #f59e0b;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ========== HEADER ========== */
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--primary);
+  cursor: pointer;
+  letter-spacing: -0.5px;
+}
+
+.logo span { color: var(--gray-800); }
+
+.header-actions { display: flex; align-items: center; gap: 16px; }
+
+#search-bar-header {
+  position: relative;
+  width: 300px;
+}
+
+#search-input {
+  width: 100%;
+  padding: 8px 16px 8px 40px;
+  border: 1px solid var(--gray-300);
+  border-radius: 24px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--gray-50);
+}
+
+#search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  background: #fff;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#cart-button {
+  position: relative;
+  background: none;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gray-700);
+  transition: all 0.2s;
+}
+
+#cart-button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+#cart-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  display: none;
+}
+
+#cart-badge.visible { display: flex; }
+
+/* ========== TOAST ========== */
+#toast-container {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--gray-800);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast .toast-icon { color: var(--success); font-size: 16px; }
+
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+
+/* ========== MAIN LAYOUT ========== */
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ========== CATALOG ========== */
+.catalog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.catalog-header h1 { font-size: 28px; font-weight: 700; color: var(--gray-900); }
+
+.category-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.category-tab {
+  padding: 8px 20px;
+  border: 1px solid var(--gray-300);
+  border-radius: 24px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-600);
+  transition: all 0.2s;
+}
+
+.category-tab:hover { border-color: var(--primary); color: var(--primary); }
+.category-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+.product-image {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: #fff;
+  font-weight: 700;
+  position: relative;
+}
+
+.product-info { padding: 16px; }
+
+.product-category {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.product-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 4px;
+}
+
+.product-description {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.add-to-cart-btn {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.add-to-cart-btn:hover { background: var(--primary-dark); }
+
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+  font-size: 18px;
+}
+
+/* ========== CART PAGE ========== */
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 32px;
+  align-items: start;
+}
+
+.cart-items-section h2 { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+
+.cart-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+}
+
+.cart-empty-icon { font-size: 64px; margin-bottom: 16px; }
+.cart-empty p { font-size: 18px; margin-bottom: 24px; }
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  border: 1px solid var(--gray-100);
+}
+
+.cart-item-color {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.cart-item-details { flex: 1; }
+.cart-item-name { font-weight: 600; font-size: 15px; color: var(--gray-900); }
+.cart-item-price { font-size: 14px; color: var(--gray-500); margin-top: 2px; }
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.qty-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--gray-50);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-600);
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-btn:hover { background: var(--gray-200); }
+.qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.qty-value {
+  width: 40px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  border-left: 1px solid var(--gray-300);
+  border-right: 1px solid var(--gray-300);
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-item-total {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gray-900);
+  min-width: 80px;
+  text-align: right;
+}
+
+.remove-item-btn {
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  transition: color 0.15s;
+}
+
+.remove-item-btn:hover { color: var(--danger); }
+
+/* ========== ORDER SUMMARY SIDEBAR ========== */
+.order-summary {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 88px;
+  border: 1px solid var(--gray-100);
+}
+
+.order-summary h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--gray-600);
+}
+
+.summary-row.total {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--gray-200);
+}
+
+.summary-items { margin-bottom: 12px; }
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+}
+
+.summary-item-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--success);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 16px;
+}
+
+.btn-primary:hover { background: var(--success-dark); }
+.btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; }
+
+.btn-secondary {
+  width: 100%;
+  padding: 12px;
+  background: #fff;
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-secondary:hover { border-color: var(--gray-400); background: var(--gray-50); }
+
+/* ========== CHECKOUT STEPS ========== */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 32px;
+  align-items: start;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+  gap: 0;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-400);
+}
+
+.step.active { color: var(--primary); }
+.step.completed { color: var(--success); }
+
+.step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  border: 2px solid var(--gray-300);
+  color: var(--gray-400);
+  background: #fff;
+}
+
+.step.active .step-number { border-color: var(--primary); color: var(--primary); background: rgba(37,99,235,0.05); }
+.step.completed .step-number { border-color: var(--success); color: #fff; background: var(--success); }
+
+.step-connector {
+  width: 60px;
+  height: 2px;
+  background: var(--gray-300);
+  margin: 0 8px;
+}
+
+.step-connector.completed { background: var(--success); }
+
+/* ========== FORMS ========== */
+.form-section {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--gray-100);
+}
+
+.form-section h2 { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-row.single { grid-template-columns: 1fr; }
+.form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+.form-group { display: flex; flex-direction: column; }
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+
+.form-group label .required { color: var(--danger); }
+
+.form-group input,
+.form-group select {
+  padding: 10px 14px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.form-group input.error,
+.form-group select.error { border-color: var(--danger); }
+.form-group input.valid,
+.form-group select.valid { border-color: var(--success); }
+
+.field-error {
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 4px;
+  min-height: 18px;
+}
+
+/* Radio group for shipping */
+.radio-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.radio-option:hover { border-color: var(--primary); }
+.radio-option.selected { border-color: var(--primary); background: rgba(37,99,235,0.03); }
+
+.radio-option input[type="radio"] { margin-right: 12px; accent-color: var(--primary); width: 18px; height: 18px; }
+
+.radio-label { flex: 1; }
+.radio-label .radio-title { font-weight: 600; font-size: 14px; color: var(--gray-900); }
+.radio-label .radio-desc { font-size: 12px; color: var(--gray-500); }
+.radio-price { font-weight: 700; font-size: 15px; color: var(--gray-900); }
+
+/* Checkbox */
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+.checkbox-group label { font-size: 14px; color: var(--gray-700); cursor: pointer; }
+
+.billing-form { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+.billing-form.visible { display: block; }
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.form-actions .btn-back {
+  padding: 14px 28px;
+  background: #fff;
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.form-actions .btn-back:hover { background: var(--gray-50); border-color: var(--gray-400); }
+
+.form-actions .btn-next {
+  padding: 14px 28px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex: 1;
+}
+
+.form-actions .btn-next:hover { background: var(--primary-dark); }
+
+/* ========== CONFIRMATION ========== */
+.confirmation-page { max-width: 720px; margin: 0 auto; }
+
+.confirmation-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.confirmation-icon {
+  width: 72px;
+  height: 72px;
+  background: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 36px;
+  color: #fff;
+}
+
+.confirmation-header h1 { font-size: 28px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+.confirmation-header p { color: var(--gray-500); font-size: 16px; }
+
+.order-number {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(37,99,235,0.08);
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-top: 12px;
+}
+
+.receipt-section {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  border: 1px solid var(--gray-100);
+}
+
+.receipt-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.receipt-item-name { color: var(--gray-700); }
+.receipt-item-qty { color: var(--gray-400); font-size: 13px; }
+.receipt-item-price { font-weight: 600; color: var(--gray-900); }
+
+.receipt-totals { border-top: 1px solid var(--gray-200); margin-top: 12px; padding-top: 12px; }
+.receipt-totals .summary-row { margin-bottom: 8px; font-size: 14px; }
+
+.delivery-estimate {
+  background: rgba(37,99,235,0.05);
+  border: 1px solid rgba(37,99,235,0.15);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.delivery-estimate .label { font-size: 13px; color: var(--gray-500); }
+.delivery-estimate .date { font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+.btn-new-order {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 32px auto 0;
+  padding: 14px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-new-order:hover { background: var(--primary-dark); }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 900px) {
+  .cart-layout, .checkout-layout { grid-template-columns: 1fr; }
+  .order-summary { position: static; }
+  #search-bar-header { width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo" id="logo-home" data-action="go-home">Shop<span>Wave</span></div>
+    <div class="header-actions">
+      <div id="search-bar-header">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="search-input" placeholder="Search products..." data-field="search" autocomplete="off">
+      </div>
+      <button id="cart-button" data-action="open-cart" aria-label="Shopping cart">
+        &#128722; Cart
+        <span id="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="toast-container"></div>
+
+<main>
+  <!-- PAGE 1: CATALOG -->
+  <div id="page-catalog" class="page active" data-page="catalog">
+    <div class="catalog-header">
+      <h1>Our Products</h1>
+      <div class="category-tabs" id="category-tabs">
+        <button class="category-tab active" data-category="all">All</button>
+        <button class="category-tab" data-category="electronics">Electronics</button>
+        <button class="category-tab" data-category="clothing">Clothing</button>
+        <button class="category-tab" data-category="home">Home</button>
+      </div>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+
+  <!-- PAGE 2: CART -->
+  <div id="page-cart" class="page" data-page="cart">
+    <div class="cart-layout">
+      <div class="cart-items-section">
+        <h2>Shopping Cart</h2>
+        <div id="cart-items-container"></div>
+      </div>
+      <div class="order-summary" id="cart-summary">
+        <h3>Order Summary</h3>
+        <div id="cart-summary-items" class="summary-items"></div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (8%)</span>
+          <span id="cart-tax">$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+        <button class="btn-primary" id="btn-proceed-checkout" data-action="proceed-checkout" disabled>Proceed to Checkout</button>
+        <button class="btn-secondary" id="btn-continue-shopping" data-action="continue-shopping">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: SHIPPING -->
+  <div id="page-shipping" class="page" data-page="shipping">
+    <div class="step-indicator" id="step-indicator-shipping">
+      <div class="step active" data-step="shipping">
+        <span class="step-number">1</span>
+        <span class="step-text">Shipping</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="payment">
+        <span class="step-number">2</span>
+        <span class="step-text">Payment</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="confirmation">
+        <span class="step-number">3</span>
+        <span class="step-text">Confirmation</span>
+      </div>
+    </div>
+    <div class="checkout-layout">
+      <div class="form-section">
+        <h2>Shipping Information</h2>
+        <form id="shipping-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ship-fullname">Full Name <span class="required">*</span></label>
+              <input type="text" id="ship-fullname" data-field="shipping-name" placeholder="John Doe" required>
+              <div class="field-error" id="error-ship-fullname"></div>
+            </div>
+            <div class="form-group">
+              <label for="ship-phone">Phone</label>
+              <input type="tel" id="ship-phone" data-field="shipping-phone" placeholder="(555) 123-4567">
+              <div class="field-error" id="error-ship-phone"></div>
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="form-group">
+              <label for="ship-address1">Address Line 1 <span class="required">*</span></label>
+              <input type="text" id="ship-address1" data-field="shipping-address1" placeholder="123 Main St" required>
+              <div class="field-error" id="error-ship-address1"></div>
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="form-group">
+              <label for="ship-address2">Address Line 2</label>
+              <input type="text" id="ship-address2" data-field="shipping-address2" placeholder="Apt, Suite, Unit (optional)">
+              <div class="field-error" id="error-ship-address2"></div>
+            </div>
+          </div>
+          <div class="form-row triple">
+            <div class="form-group">
+              <label for="ship-city">City <span class="required">*</span></label>
+              <input type="text" id="ship-city" data-field="shipping-city" placeholder="New York" required>
+              <div class="field-error" id="error-ship-city"></div>
+            </div>
+            <div class="form-group">
+              <label for="ship-state">State <span class="required">*</span></label>
+              <select id="ship-state" data-field="shipping-state" required>
+                <option value="">Select State</option>
+              </select>
+              <div class="field-error" id="error-ship-state"></div>
+            </div>
+            <div class="form-group">
+              <label for="ship-zip">Zip Code <span class="required">*</span></label>
+              <input type="text" id="ship-zip" data-field="shipping-zip" placeholder="10001" maxlength="5" required>
+              <div class="field-error" id="error-ship-zip"></div>
+            </div>
+          </div>
+          <h3 style="margin-top:24px; margin-bottom:12px; font-size:16px;">Shipping Method <span class="required" style="color:var(--danger)">*</span></h3>
+          <div class="radio-group" id="shipping-method-group">
+            <label class="radio-option selected" data-shipping="standard">
+              <input type="radio" name="shipping-method" value="standard" data-field="shipping-method" checked>
+              <div class="radio-label">
+                <div class="radio-title">Standard Shipping</div>
+                <div class="radio-desc">5-7 business days</div>
+              </div>
+              <div class="radio-price">$5.99</div>
+            </label>
+            <label class="radio-option" data-shipping="express">
+              <input type="radio" name="shipping-method" value="express" data-field="shipping-method">
+              <div class="radio-label">
+                <div class="radio-title">Express Shipping</div>
+                <div class="radio-desc">2-3 business days</div>
+              </div>
+              <div class="radio-price">$12.99</div>
+            </label>
+            <label class="radio-option" data-shipping="overnight">
+              <input type="radio" name="shipping-method" value="overnight" data-field="shipping-method">
+              <div class="radio-label">
+                <div class="radio-title">Overnight Shipping</div>
+                <div class="radio-desc">Next business day</div>
+              </div>
+              <div class="radio-price">$24.99</div>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-back" id="btn-back-to-cart" data-action="back-to-cart">Back to Cart</button>
+            <button type="submit" class="btn-next" id="btn-to-payment" data-action="to-payment">Continue to Payment</button>
+          </div>
+        </form>
+      </div>
+      <div class="order-summary" id="shipping-summary">
+        <h3>Order Summary</h3>
+        <div id="shipping-summary-items" class="summary-items"></div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="shipping-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="shipping-cost-display">$5.99</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (8%)</span>
+          <span id="shipping-tax">$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="shipping-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: PAYMENT -->
+  <div id="page-payment" class="page" data-page="payment">
+    <div class="step-indicator" id="step-indicator-payment">
+      <div class="step completed" data-step="shipping">
+        <span class="step-number">&#10003;</span>
+        <span class="step-text">Shipping</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active" data-step="payment">
+        <span class="step-number">2</span>
+        <span class="step-text">Payment</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="confirmation">
+        <span class="step-number">3</span>
+        <span class="step-text">Confirmation</span>
+      </div>
+    </div>
+    <div class="checkout-layout">
+      <div class="form-section">
+        <h2>Payment Information</h2>
+        <form id="payment-form" novalidate>
+          <div class="form-row single">
+            <div class="form-group">
+              <label for="card-number">Card Number <span class="required">*</span></label>
+              <input type="text" id="card-number" data-field="card-number" placeholder="1234 5678 9012 3456" maxlength="19" required>
+              <div class="field-error" id="error-card-number"></div>
+            </div>
+          </div>
+          <div class="form-row triple">
+            <div class="form-group">
+              <label for="card-expiry">Expiration <span class="required">*</span></label>
+              <input type="text" id="card-expiry" data-field="card-expiry" placeholder="MM/YY" maxlength="5" required>
+              <div class="field-error" id="error-card-expiry"></div>
+            </div>
+            <div class="form-group">
+              <label for="card-cvv">CVV <span class="required">*</span></label>
+              <input type="text" id="card-cvv" data-field="card-cvv" placeholder="123" maxlength="4" required>
+              <div class="field-error" id="error-card-cvv"></div>
+            </div>
+            <div class="form-group">
+              <label for="card-name">Name on Card <span class="required">*</span></label>
+              <input type="text" id="card-name" data-field="card-name" placeholder="John Doe" required>
+              <div class="field-error" id="error-card-name"></div>
+            </div>
+          </div>
+
+          <div class="checkbox-group" id="billing-same-group">
+            <input type="checkbox" id="billing-same" data-field="billing-same" checked>
+            <label for="billing-same">Billing address same as shipping</label>
+          </div>
+
+          <div class="billing-form" id="billing-form-section">
+            <h3 style="font-size:16px; margin-bottom:16px;">Billing Address</h3>
+            <div class="form-row single">
+              <div class="form-group">
+                <label for="bill-fullname">Full Name <span class="required">*</span></label>
+                <input type="text" id="bill-fullname" data-field="billing-name" placeholder="John Doe">
+                <div class="field-error" id="error-bill-fullname"></div>
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="form-group">
+                <label for="bill-address1">Address Line 1 <span class="required">*</span></label>
+                <input type="text" id="bill-address1" data-field="billing-address1" placeholder="123 Main St">
+                <div class="field-error" id="error-bill-address1"></div>
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="form-group">
+                <label for="bill-address2">Address Line 2</label>
+                <input type="text" id="bill-address2" data-field="billing-address2" placeholder="Apt, Suite, Unit (optional)">
+                <div class="field-error" id="error-bill-address2"></div>
+              </div>
+            </div>
+            <div class="form-row triple">
+              <div class="form-group">
+                <label for="bill-city">City <span class="required">*</span></label>
+                <input type="text" id="bill-city" data-field="billing-city" placeholder="New York">
+                <div class="field-error" id="error-bill-city"></div>
+              </div>
+              <div class="form-group">
+                <label for="bill-state">State <span class="required">*</span></label>
+                <select id="bill-state" data-field="billing-state">
+                  <option value="">Select State</option>
+                </select>
+                <div class="field-error" id="error-bill-state"></div>
+              </div>
+              <div class="form-group">
+                <label for="bill-zip">Zip Code <span class="required">*</span></label>
+                <input type="text" id="bill-zip" data-field="billing-zip" placeholder="10001" maxlength="5">
+                <div class="field-error" id="error-bill-zip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-back" id="btn-back-to-shipping" data-action="back-to-shipping">Back to Shipping</button>
+            <button type="submit" class="btn-next" id="btn-place-order" data-action="place-order">Place Order</button>
+          </div>
+        </form>
+      </div>
+      <div class="order-summary" id="payment-summary">
+        <h3>Order Summary</h3>
+        <div id="payment-summary-items" class="summary-items"></div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="payment-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="payment-shipping">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (8%)</span>
+          <span id="payment-tax">$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="payment-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: CONFIRMATION -->
+  <div id="page-confirmation" class="page" data-page="confirmation">
+    <div class="step-indicator" id="step-indicator-confirmation">
+      <div class="step completed" data-step="shipping">
+        <span class="step-number">&#10003;</span>
+        <span class="step-text">Shipping</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step completed" data-step="payment">
+        <span class="step-number">&#10003;</span>
+        <span class="step-text">Payment</span>
+      </div>
+      <div class="step-connector completed"></div>
+      <div class="step active" data-step="confirmation">
+        <span class="step-number">3</span>
+        <span class="step-text">Confirmation</span>
+      </div>
+    </div>
+    <div class="confirmation-page" id="confirmation-content"></div>
+  </div>
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== DATA ====================
+  const US_STATES = [
+    'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA',
+    'KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ',
+    'NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT',
+    'VA','WA','WV','WI','WY'
+  ];
+
+  const STATE_NAMES = {
+    'AL':'Alabama','AK':'Alaska','AZ':'Arizona','AR':'Arkansas','CA':'California',
+    'CO':'Colorado','CT':'Connecticut','DE':'Delaware','FL':'Florida','GA':'Georgia',
+    'HI':'Hawaii','ID':'Idaho','IL':'Illinois','IN':'Indiana','IA':'Iowa','KS':'Kansas',
+    'KY':'Kentucky','LA':'Louisiana','ME':'Maine','MD':'Maryland','MA':'Massachusetts',
+    'MI':'Michigan','MN':'Minnesota','MS':'Mississippi','MO':'Missouri','MT':'Montana',
+    'NE':'Nebraska','NV':'Nevada','NH':'New Hampshire','NJ':'New Jersey','NM':'New Mexico',
+    'NY':'New York','NC':'North Carolina','ND':'North Dakota','OH':'Ohio','OK':'Oklahoma',
+    'OR':'Oregon','PA':'Pennsylvania','RI':'Rhode Island','SC':'South Carolina',
+    'SD':'South Dakota','TN':'Tennessee','TX':'Texas','UT':'Utah','VT':'Vermont',
+    'VA':'Virginia','WA':'Washington','WV':'West Virginia','WI':'Wisconsin','WY':'Wyoming'
+  };
+
+  const PRODUCTS = [
+    { id: 1, name: 'Wireless Headphones', price: 79.99, category: 'electronics', color: '#6366f1', description: 'Premium noise-cancelling over-ear headphones with 30hr battery life.', icon: '🎧' },
+    { id: 2, name: 'Smart Watch Pro', price: 249.99, category: 'electronics', color: '#0891b2', description: 'Fitness tracker, heart rate monitor, GPS, and 5-day battery life.', icon: '⌚' },
+    { id: 3, name: 'Cotton Crew T-Shirt', price: 24.99, category: 'clothing', color: '#059669', description: '100% organic cotton, relaxed fit, available in multiple colors.', icon: '👕' },
+    { id: 4, name: 'Denim Jacket', price: 89.99, category: 'clothing', color: '#2563eb', description: 'Classic trucker-style denim jacket with distressed wash finish.', icon: '🧥' },
+    { id: 5, name: 'Ceramic Plant Pot', price: 34.99, category: 'home', color: '#d97706', description: 'Handcrafted matte ceramic pot, 8-inch diameter with drainage hole.', icon: '🪴' },
+    { id: 6, name: 'USB-C Charging Cable', price: 14.99, category: 'electronics', color: '#7c3aed', description: 'Braided nylon 6ft cable, supports fast charging up to 100W.', icon: '🔌' },
+    { id: 7, name: 'Scented Candle Set', price: 42.99, category: 'home', color: '#e11d48', description: 'Set of 3 soy wax candles: Lavender, Vanilla, and Cedar.', icon: '🕯️' },
+    { id: 8, name: 'Running Sneakers', price: 119.99, category: 'clothing', color: '#ea580c', description: 'Lightweight mesh upper with responsive foam cushioning sole.', icon: '👟' },
+    { id: 9, name: 'Coffee Maker', price: 64.99, category: 'home', color: '#78350f', description: '12-cup programmable drip coffee maker with thermal carafe and auto-shutoff.', icon: '☕' },
+    { id: 10, name: 'Laptop Stand', price: 49.99, category: 'electronics', color: '#475569', description: 'Adjustable aluminum laptop stand with ventilation, fits 10-17 inch laptops.', icon: '💻' }
+  ];
+
+  const SHIPPING_RATES = { standard: 5.99, express: 12.99, overnight: 24.99 };
+  const TAX_RATE = 0.08;
+
+  // ==================== STATE ====================
+  let cart = [];
+  let currentCategory = 'all';
+  let searchQuery = '';
+  let shippingMethod = 'standard';
+  let shippingData = {};
+  let orderNumber = '';
+
+  // ==================== HELPERS ====================
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return document.querySelectorAll(sel); }
+  function fmt(n) { return '$' + n.toFixed(2); }
+
+  function showToast(message) {
+    const container = $('#toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = '<span class="toast-icon">&#10003;</span>' + message;
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2600);
+  }
+
+  function navigateTo(pageId) {
+    $$('.page').forEach(p => p.classList.remove('active'));
+    $('#page-' + pageId).classList.add('active');
+    window.scrollTo(0, 0);
+    if (pageId === 'cart') updateCartPage();
+    if (pageId === 'shipping') updateShippingSummary();
+    if (pageId === 'payment') updatePaymentSummary();
+  }
+
+  function getCartTotal() {
+    return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  }
+
+  function getCartCount() {
+    return cart.reduce((sum, item) => sum + item.qty, 0);
+  }
+
+  function updateBadge() {
+    const count = getCartCount();
+    const badge = $('#cart-badge');
+    badge.textContent = count;
+    badge.classList.toggle('visible', count > 0);
+  }
+
+  // ==================== POPULATE STATE DROPDOWNS ====================
+  function populateStates() {
+    ['#ship-state', '#bill-state'].forEach(sel => {
+      const select = $(sel);
+      US_STATES.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = STATE_NAMES[st];
+        select.appendChild(opt);
+      });
+    });
+  }
+
+  // ==================== RENDER PRODUCTS ====================
+  function renderProducts() {
+    const grid = $('#product-grid');
+    const filtered = PRODUCTS.filter(p => {
+      const catMatch = currentCategory === 'all' || p.category === currentCategory;
+      const searchMatch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return catMatch && searchMatch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="no-results">No products found matching your criteria.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card" data-product-id="${p.id}" id="product-${p.id}">
+        <div class="product-image" style="background:${p.color}">
+          <span style="font-size:64px">${p.icon}</span>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${p.category}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-description">${p.description}</div>
+          <div class="product-footer">
+            <div class="product-price">${fmt(p.price)}</div>
+            <button class="add-to-cart-btn" data-action="add-to-cart" data-product-id="${p.id}">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==================== CART ====================
+  function addToCart(productId) {
+    const product = PRODUCTS.find(p => p.id === productId);
+    if (!product) return;
+    const existing = cart.find(item => item.id === productId);
+    if (existing) {
+      if (existing.qty < 10) existing.qty++;
+    } else {
+      cart.push({ ...product, qty: 1 });
+    }
+    updateBadge();
+    showToast('Added to cart!');
+  }
+
+  function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    updateBadge();
+    updateCartPage();
+  }
+
+  function updateQty(productId, delta) {
+    const item = cart.find(i => i.id === productId);
+    if (!item) return;
+    item.qty = Math.max(1, Math.min(10, item.qty + delta));
+    updateCartPage();
+    updateBadge();
+  }
+
+  function updateCartPage() {
+    const container = $('#cart-items-container');
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="cart-empty">
+          <div class="cart-empty-icon">&#128722;</div>
+          <p>Your cart is empty</p>
+          <button class="btn-secondary" data-action="continue-shopping" style="max-width:200px;margin:0 auto">Browse Products</button>
+        </div>`;
+      $('#btn-proceed-checkout').disabled = true;
+    } else {
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item" data-cart-item-id="${item.id}" id="cart-item-${item.id}">
+          <div class="cart-item-color" style="background:${item.color};display:flex;align-items:center;justify-content:center;font-size:32px">${item.icon}</div>
+          <div class="cart-item-details">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${fmt(item.price)} each</div>
+          </div>
+          <div class="quantity-control" data-product-id="${item.id}">
+            <button class="qty-btn" data-action="qty-decrease" data-product-id="${item.id}" ${item.qty <= 1 ? 'disabled' : ''}>&#8722;</button>
+            <div class="qty-value" data-qty-display="${item.id}">${item.qty}</div>
+            <button class="qty-btn" data-action="qty-increase" data-product-id="${item.id}" ${item.qty >= 10 ? 'disabled' : ''}>&#43;</button>
+          </div>
+          <div class="cart-item-total">${fmt(item.price * item.qty)}</div>
+          <button class="remove-item-btn" data-action="remove-item" data-product-id="${item.id}" title="Remove item">&#10005;</button>
+        </div>
+      `).join('');
+      $('#btn-proceed-checkout').disabled = false;
+    }
+
+    // Summary
+    const subtotal = getCartTotal();
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + tax;
+
+    $('#cart-summary-items').innerHTML = cart.map(item =>
+      `<div class="summary-item"><span class="summary-item-name">${item.name} x${item.qty}</span><span>${fmt(item.price * item.qty)}</span></div>`
+    ).join('');
+    $('#cart-subtotal').textContent = fmt(subtotal);
+    $('#cart-tax').textContent = fmt(tax);
+    $('#cart-total').textContent = fmt(total);
+  }
+
+  // ==================== SUMMARY UPDATES ====================
+  function renderSummaryItems(containerId) {
+    $(containerId).innerHTML = cart.map(item =>
+      `<div class="summary-item"><span class="summary-item-name">${item.name} x${item.qty}</span><span>${fmt(item.price * item.qty)}</span></div>`
+    ).join('');
+  }
+
+  function updateShippingSummary() {
+    renderSummaryItems('#shipping-summary-items');
+    const subtotal = getCartTotal();
+    const shipping = SHIPPING_RATES[shippingMethod];
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + shipping + tax;
+    $('#shipping-subtotal').textContent = fmt(subtotal);
+    $('#shipping-cost-display').textContent = fmt(shipping);
+    $('#shipping-tax').textContent = fmt(tax);
+    $('#shipping-total').textContent = fmt(total);
+  }
+
+  function updatePaymentSummary() {
+    renderSummaryItems('#payment-summary-items');
+    const subtotal = getCartTotal();
+    const shipping = SHIPPING_RATES[shippingMethod];
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + shipping + tax;
+    $('#payment-subtotal').textContent = fmt(subtotal);
+    $('#payment-shipping').textContent = fmt(shipping);
+    $('#payment-tax').textContent = fmt(tax);
+    $('#payment-total').textContent = fmt(total);
+  }
+
+  // ==================== VALIDATION ====================
+  function clearError(fieldId) {
+    const input = $('#' + fieldId);
+    const error = $('#error-' + fieldId);
+    if (input) { input.classList.remove('error'); input.classList.remove('valid'); }
+    if (error) error.textContent = '';
+  }
+
+  function setError(fieldId, msg) {
+    const input = $('#' + fieldId);
+    const error = $('#error-' + fieldId);
+    if (input) { input.classList.add('error'); input.classList.remove('valid'); }
+    if (error) error.textContent = msg;
+  }
+
+  function setValid(fieldId) {
+    const input = $('#' + fieldId);
+    if (input) { input.classList.remove('error'); input.classList.add('valid'); }
+    const error = $('#error-' + fieldId);
+    if (error) error.textContent = '';
+  }
+
+  function validateShipping() {
+    let valid = true;
+    const fields = [
+      { id: 'ship-fullname', msg: 'Full name is required', check: v => v.trim().length >= 2 },
+      { id: 'ship-address1', msg: 'Address is required', check: v => v.trim().length >= 3 },
+      { id: 'ship-city', msg: 'City is required', check: v => v.trim().length >= 2 },
+      { id: 'ship-state', msg: 'Please select a state', check: v => v !== '' },
+      { id: 'ship-zip', msg: 'Valid 5-digit zip code required', check: v => /^\d{5}$/.test(v) }
+    ];
+    fields.forEach(f => {
+      clearError(f.id);
+      const val = $('#' + f.id).value;
+      if (!f.check(val)) { setError(f.id, f.msg); valid = false; }
+      else { setValid(f.id); }
+    });
+    return valid;
+  }
+
+  function validatePayment() {
+    let valid = true;
+    const cardNum = $('#card-number').value.replace(/\s/g, '');
+    const expiry = $('#card-expiry').value;
+    const cvv = $('#card-cvv').value;
+    const cardName = $('#card-name').value;
+
+    clearError('card-number');
+    clearError('card-expiry');
+    clearError('card-cvv');
+    clearError('card-name');
+
+    if (!/^\d{16}$/.test(cardNum)) {
+      setError('card-number', 'Enter a valid 16-digit card number');
+      valid = false;
+    } else { setValid('card-number'); }
+
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+      setError('card-expiry', 'Use MM/YY format');
+      valid = false;
+    } else {
+      const [mm, yy] = expiry.split('/').map(Number);
+      if (mm < 1 || mm > 12) {
+        setError('card-expiry', 'Invalid month');
+        valid = false;
+      } else {
+        const now = new Date();
+        const expDate = new Date(2000 + yy, mm);
+        if (expDate <= now) {
+          setError('card-expiry', 'Card has expired');
+          valid = false;
+        } else { setValid('card-expiry'); }
+      }
+    }
+
+    if (!/^\d{3,4}$/.test(cvv)) {
+      setError('card-cvv', 'Enter 3 or 4 digit CVV');
+      valid = false;
+    } else { setValid('card-cvv'); }
+
+    if (cardName.trim().length < 2) {
+      setError('card-name', 'Name on card is required');
+      valid = false;
+    } else { setValid('card-name'); }
+
+    // Billing address validation if not same as shipping
+    if (!$('#billing-same').checked) {
+      const billingFields = [
+        { id: 'bill-fullname', msg: 'Full name is required', check: v => v.trim().length >= 2 },
+        { id: 'bill-address1', msg: 'Address is required', check: v => v.trim().length >= 3 },
+        { id: 'bill-city', msg: 'City is required', check: v => v.trim().length >= 2 },
+        { id: 'bill-state', msg: 'Please select a state', check: v => v !== '' },
+        { id: 'bill-zip', msg: 'Valid 5-digit zip code required', check: v => /^\d{5}$/.test(v) }
+      ];
+      billingFields.forEach(f => {
+        clearError(f.id);
+        const val = $('#' + f.id).value;
+        if (!f.check(val)) { setError(f.id, f.msg); valid = false; }
+        else { setValid(f.id); }
+      });
+    }
+
+    return valid;
+  }
+
+  // Real-time validation on blur
+  function setupRealtimeValidation() {
+    const shippingFields = ['ship-fullname','ship-address1','ship-city','ship-state','ship-zip'];
+    shippingFields.forEach(id => {
+      const el = $('#' + id);
+      el.addEventListener('blur', () => {
+        const val = el.value;
+        clearError(id);
+        if (id === 'ship-zip' && val.length > 0 && !/^\d{5}$/.test(val)) {
+          setError(id, 'Valid 5-digit zip code required');
+        } else if (id === 'ship-state' && val === '' && el.dataset.touched) {
+          setError(id, 'Please select a state');
+        } else if (id !== 'ship-zip' && id !== 'ship-state' && val.trim().length > 0 && val.trim().length < 2) {
+          setError(id, 'This field is too short');
+        } else if (val.trim().length >= 2 || (id === 'ship-state' && val !== '') || (id === 'ship-zip' && /^\d{5}$/.test(val))) {
+          setValid(id);
+        }
+        el.dataset.touched = 'true';
+      });
+    });
+  }
+
+  // ==================== CARD FORMATTING ====================
+  function setupCardFormatting() {
+    $('#card-number').addEventListener('input', function(e) {
+      let val = this.value.replace(/\D/g, '').slice(0, 16);
+      let formatted = val.replace(/(.{4})/g, '$1 ').trim();
+      this.value = formatted;
+    });
+
+    $('#card-expiry').addEventListener('input', function(e) {
+      let val = this.value.replace(/\D/g, '').slice(0, 4);
+      if (val.length >= 2) val = val.slice(0, 2) + '/' + val.slice(2);
+      this.value = val;
+    });
+
+    $('#card-cvv').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 4);
+    });
+
+    $('#ship-zip').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 5);
+    });
+
+    $('#bill-zip').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 5);
+    });
+  }
+
+  // ==================== ORDER CONFIRMATION ====================
+  function generateOrderNumber() {
+    return 'ORD-' + String(Math.floor(10000 + Math.random() * 90000));
+  }
+
+  function getEstimatedDelivery(method) {
+    const now = new Date();
+    let days;
+    switch (method) {
+      case 'overnight': days = 1; break;
+      case 'express': days = 3; break;
+      default: days = 7;
+    }
+    // Skip weekends
+    let added = 0;
+    const delivery = new Date(now);
+    while (added < days) {
+      delivery.setDate(delivery.getDate() + 1);
+      const day = delivery.getDay();
+      if (day !== 0 && day !== 6) added++;
+    }
+    return delivery.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function renderConfirmation() {
+    orderNumber = generateOrderNumber();
+    const subtotal = getCartTotal();
+    const shipping = SHIPPING_RATES[shippingMethod];
+    const tax = subtotal * TAX_RATE;
+    const total = subtotal + shipping + tax;
+    const methodLabels = { standard: 'Standard Shipping', express: 'Express Shipping', overnight: 'Overnight Shipping' };
+    const deliveryDate = getEstimatedDelivery(shippingMethod);
+
+    const container = $('#confirmation-content');
+    container.innerHTML = `
+      <div class="confirmation-header">
+        <div class="confirmation-icon">&#10003;</div>
+        <h1>Order Confirmed!</h1>
+        <p>Thank you for your purchase. A confirmation email has been sent.</p>
+        <div class="order-number" id="order-number" data-order-number="${orderNumber}">${orderNumber}</div>
+      </div>
+
+      <div class="receipt-section">
+        <h3>Items Ordered</h3>
+        ${cart.map(item => `
+          <div class="receipt-item" data-receipt-item-id="${item.id}">
+            <div>
+              <span class="receipt-item-name">${item.name}</span>
+              <span class="receipt-item-qty"> x${item.qty}</span>
+            </div>
+            <span class="receipt-item-price">${fmt(item.price * item.qty)}</span>
+          </div>
+        `).join('')}
+        <div class="receipt-totals">
+          <div class="summary-row"><span>Subtotal</span><span id="confirm-subtotal">${fmt(subtotal)}</span></div>
+          <div class="summary-row"><span>${methodLabels[shippingMethod]}</span><span id="confirm-shipping">${fmt(shipping)}</span></div>
+          <div class="summary-row"><span>Tax (8%)</span><span id="confirm-tax">${fmt(tax)}</span></div>
+          <div class="summary-row total"><span>Total Charged</span><span id="confirm-total">${fmt(total)}</span></div>
+        </div>
+      </div>
+
+      <div class="receipt-section">
+        <h3>Shipping Address</h3>
+        <p>${$('#ship-fullname').value}<br>
+        ${$('#ship-address1').value}<br>
+        ${$('#ship-address2').value ? $('#ship-address2').value + '<br>' : ''}
+        ${$('#ship-city').value}, ${$('#ship-state').value} ${$('#ship-zip').value}</p>
+
+        <div class="delivery-estimate">
+          <div class="label">Estimated Delivery</div>
+          <div class="date" id="delivery-date">${deliveryDate}</div>
+        </div>
+      </div>
+
+      <button class="btn-new-order" id="btn-new-order" data-action="new-order">Continue Shopping</button>
+    `;
+  }
+
+  // ==================== EVENT HANDLERS ====================
+  function init() {
+    populateStates();
+    renderProducts();
+    setupCardFormatting();
+    setupRealtimeValidation();
+
+    // Delegated clicks
+    document.addEventListener('click', function(e) {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+
+      switch (action) {
+        case 'go-home':
+          navigateTo('catalog');
+          break;
+        case 'add-to-cart':
+          addToCart(Number(target.dataset.productId));
+          break;
+        case 'open-cart':
+          navigateTo('cart');
+          break;
+        case 'continue-shopping':
+          navigateTo('catalog');
+          break;
+        case 'proceed-checkout':
+          if (cart.length > 0) navigateTo('shipping');
+          break;
+        case 'back-to-cart':
+          navigateTo('cart');
+          break;
+        case 'back-to-shipping':
+          navigateTo('shipping');
+          break;
+        case 'qty-decrease':
+          updateQty(Number(target.dataset.productId), -1);
+          break;
+        case 'qty-increase':
+          updateQty(Number(target.dataset.productId), 1);
+          break;
+        case 'remove-item':
+          removeFromCart(Number(target.dataset.productId));
+          break;
+        case 'new-order':
+          cart = [];
+          updateBadge();
+          // Reset forms
+          $('#shipping-form').reset();
+          $('#payment-form').reset();
+          $$('.form-group input, .form-group select').forEach(el => {
+            el.classList.remove('error', 'valid');
+          });
+          $$('.field-error').forEach(el => el.textContent = '');
+          $('#billing-form-section').classList.remove('visible');
+          // Reset shipping method
+          shippingMethod = 'standard';
+          $$('.radio-option').forEach(r => r.classList.remove('selected'));
+          $('[data-shipping="standard"]').classList.add('selected');
+          $('[data-shipping="standard"] input').checked = true;
+          navigateTo('catalog');
+          break;
+      }
+    });
+
+    // Category tabs
+    $('#category-tabs').addEventListener('click', function(e) {
+      const tab = e.target.closest('.category-tab');
+      if (!tab) return;
+      currentCategory = tab.dataset.category;
+      $$('.category-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderProducts();
+    });
+
+    // Search
+    $('#search-input').addEventListener('input', function() {
+      searchQuery = this.value;
+      renderProducts();
+    });
+
+    // Shipping method change
+    $('#shipping-method-group').addEventListener('change', function(e) {
+      if (e.target.name === 'shipping-method') {
+        shippingMethod = e.target.value;
+        $$('.radio-option').forEach(r => r.classList.remove('selected'));
+        e.target.closest('.radio-option').classList.add('selected');
+        updateShippingSummary();
+      }
+    });
+
+    // Billing same as shipping toggle
+    $('#billing-same').addEventListener('change', function() {
+      $('#billing-form-section').classList.toggle('visible', !this.checked);
+    });
+
+    // Shipping form submit
+    $('#shipping-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (validateShipping()) {
+        shippingData = {
+          name: $('#ship-fullname').value,
+          address1: $('#ship-address1').value,
+          address2: $('#ship-address2').value,
+          city: $('#ship-city').value,
+          state: $('#ship-state').value,
+          zip: $('#ship-zip').value
+        };
+        navigateTo('payment');
+      }
+    });
+
+    // Payment form submit
+    $('#payment-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (validatePayment()) {
+        renderConfirmation();
+        navigateTo('confirmation');
+      }
+    });
+
+    // Logo click
+    $('#logo-home').addEventListener('click', function() {
+      navigateTo('catalog');
+    });
+  }
+
+  // Start
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
